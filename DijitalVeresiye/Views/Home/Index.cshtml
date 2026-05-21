@@ -1,0 +1,216 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+    var rol = Context.Session.GetString("KullaniciRol");
+    var ad = Context.Session.GetString("KullaniciAd");
+}
+
+<h4>Hoş geldiniz, @ad!</h4>
+<p class="text-muted">Rolünüz: <strong>@rol</strong></p>
+<hr />
+
+@if (rol == "Admin")
+{
+    <div class="row mt-3">
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <h5>👥 Kullanıcılar</h5>
+                <a class="btn btn-dark btn-sm mt-2" asp-controller="Kullanici" asp-action="Index">Git</a>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <h5>📋 Kategoriler</h5>
+                <a class="btn btn-dark btn-sm mt-2" asp-controller="Kategori" asp-action="Index">Git</a>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <h5>📦 Ürünler</h5>
+                <a class="btn btn-dark btn-sm mt-2" asp-controller="Urun" asp-action="Index">Git</a>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <h5>💰 Hareketler</h5>
+                <a class="btn btn-dark btn-sm mt-2" asp-controller="HesapHareketi" asp-action="Index">Git</a>
+            </div>
+        </div>
+    </div>
+}
+else if (rol == "Yetkili")
+{
+    <div class="row">
+        <div class="col-md-8">
+            <h5>Hızlı İşlem Ekle</h5>
+            <hr />
+            <form method="post" action="/HesapHareketi/Ekle">
+
+                <div class="mb-3">
+                    <label class="form-label">Müşteri</label>
+                    <select name="musteriId" class="form-select" required>
+                        <option value="">-- Müşteri Seçin --</option>
+                        @foreach (var m in ViewBag.Musteriler)
+                        {
+                            <option value="@m.KullaniciId">@m.KullaniciAd @m.KullaniciSoyad</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">İşlem Tipi</label>
+                    <select name="islemTipiId" id="islemTipiSelect" class="form-select" required>
+                        <option value="">-- İşlem Tipi Seçin --</option>
+                        @foreach (var t in ViewBag.IslemTipleri)
+                        {
+                            <option value="@t.IslemTipiId" data-ad="@t.IslemTipiAdi">@t.IslemTipiAdi</option>
+                        }
+                    </select>
+                </div>
+
+                @* Borç alanı *@
+                <div id="borcAlani" style="display:none;">
+                    <label class="form-label">Ürünler</label>
+                    <table class="table table-bordered" id="urunTablosu">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>Ürün</th>
+                                <th>Adet</th>
+                                <th>Birim Fiyat</th>
+                                <th>Toplam</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="urunSatirlari">
+                            <tr id="satir_0">
+                                <td>
+                                    <select name="urunIdler" class="form-select urun-select" onchange="fiyatGuncelle(0)">
+                                        <option value="">-- Ürün Seçin --</option>
+                                        @foreach (var u in ViewBag.Urunler)
+                                        {
+                                            <option value="@u.UrunId" data-fiyat="@u.UrunBirimFiyati">@u.UrunAdi</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" name="adetler" class="form-control adet-input" value="1" min="1" onchange="fiyatGuncelle(0)" style="width:80px;" />
+                                </td>
+                                <td><span id="birim_0">0,00 ₺</span></td>
+                                <td><span id="toplam_0">0,00 ₺</span></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button type="button" class="btn btn-secondary btn-sm mb-3" onclick="satirEkle()">+ Ürün Ekle</button>
+                    <div class="mb-2">
+                        <strong>Genel Toplam: <span id="genelToplam">0,00 ₺</span></strong>
+                    </div>
+                </div>
+
+                @* Ödeme alanı *@
+                <div id="odemeAlani" style="display:none;">
+                    <div class="mb-3">
+                        <label class="form-label">Ödeme Tutarı (₺)</label>
+                        <input type="number" name="manuelTutar" id="manuelTutar" class="form-control" step="0.01" min="0" style="max-width:200px;" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Açıklama</label>
+                    <textarea name="aciklama" class="form-control" rows="2"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-dark">Kaydet</button>
+                <a asp-controller="HesapHareketi" asp-action="Index" class="btn btn-secondary ms-2">Tüm Hareketler</a>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+        var urunFiyatlari = {};
+        @foreach (var u in ViewBag.Urunler)
+        {
+            <text>urunFiyatlari[@u.UrunId] = @u.UrunBirimFiyati.ToString(System.Globalization.CultureInfo.InvariantCulture);</text>
+        }
+
+        var satirSayisi = 1;
+
+        document.getElementById("islemTipiSelect").addEventListener("change", function () {
+            var ad = this.options[this.selectedIndex].getAttribute("data-ad");
+            document.getElementById("borcAlani").style.display = (ad === "Borç") ? "block" : "none";
+            document.getElementById("odemeAlani").style.display = (ad === "Ödeme") ? "block" : "none";
+        });
+
+        function formatPara(sayi) {
+            return sayi.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
+        }
+
+        function fiyatGuncelle(index) {
+            var select = document.querySelector("#satir_" + index + " .urun-select");
+            var adetInput = document.querySelector("#satir_" + index + " .adet-input");
+            if (!select || !adetInput) return;
+            var urunId = select.value;
+            var adet = parseInt(adetInput.value) || 0;
+            var birim = urunId ? (urunFiyatlari[urunId] || 0) : 0;
+            var toplam = birim * adet;
+            document.getElementById("birim_" + index).innerText = formatPara(birim);
+            document.getElementById("toplam_" + index).innerText = formatPara(toplam);
+            genelToplamGuncelle();
+        }
+
+        function genelToplamGuncelle() {
+            var toplamlar = document.querySelectorAll("[id^='toplam_']");
+            var genel = 0;
+            toplamlar.forEach(function (el) {
+                var deger = parseFloat(el.innerText.replace(".", "").replace(",", ".").replace(" ₺", "")) || 0;
+                genel += deger;
+            });
+            document.getElementById("genelToplam").innerText = formatPara(genel);
+        }
+
+        function satirEkle() {
+            var index = satirSayisi++;
+            var tbody = document.getElementById("urunSatirlari");
+            var ilkSelect = document.querySelector(".urun-select");
+            var options = ilkSelect.innerHTML;
+            var yeniSatir = document.createElement("tr");
+            yeniSatir.id = "satir_" + index;
+            yeniSatir.innerHTML = `
+                <td>
+                    <select name="urunIdler" class="form-select urun-select" onchange="fiyatGuncelle(${index})">
+                        ${options}
+                    </select>
+                </td>
+                <td>
+                    <input type="number" name="adetler" class="form-control adet-input" value="1" min="1"
+                        onchange="fiyatGuncelle(${index})" style="width:80px;" />
+                </td>
+                <td><span id="birim_${index}">0,00 ₺</span></td>
+                <td><span id="toplam_${index}">0,00 ₺</span></td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="satirSil('satir_${index}')">Sil</button>
+                </td>
+            `;
+            tbody.appendChild(yeniSatir);
+        }
+
+        function satirSil(satirId) {
+            var satir = document.getElementById(satirId);
+            if (satir) {
+                satir.remove();
+                genelToplamGuncelle();
+            }
+        }
+    </script>
+}
+else if (rol == "Musteri")
+{
+    <div class="row mt-3">
+        <div class="col-md-4">
+            <div class="card text-center p-3">
+                <h5>📄 Borç Geçmişim</h5>
+                <a class="btn btn-dark btn-sm mt-2" asp-controller="HesapHareketi" asp-action="BorcGecmisim">Git</a>
+            </div>
+        </div>
+    </div>
+}

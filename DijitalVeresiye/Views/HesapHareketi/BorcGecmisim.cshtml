@@ -1,0 +1,49 @@
+﻿@model List<DijitalVeresiye.Models.HesapHareketi>
+
+@{
+    ViewData["Title"] = "Borç Geçmişim";
+}
+
+<h4>Borç Geçmişim</h4>
+<hr />
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz kayıt yok.</p>
+}
+else
+{
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Tarih</th>
+                <th>İşlem Tipi</th>
+                <th>Tutar</th>
+                <th>Açıklama</th>
+                <th>Detay</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                <tr>
+                    <td>@h.IslemTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@h.IslemTipi.IslemTipiAdi</td>
+                    <td>@h.IslemTutari.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))</td>
+                    <td>@h.Aciklama</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-dark" asp-action="Detay" asp-route-id="@h.HesapHareketId">Görüntüle</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    }
+<div class="card mt-3" style="max-width: 300px;">
+    <div class="card-body">
+        <p class="mb-1">Toplam Borç: <strong>@ViewBag.ToplamBorc.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))</strong></p>
+        <p class="mb-1">Toplam Ödeme: <strong>@ViewBag.ToplamOdeme.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))</strong></p>
+        <hr />
+        <p class="mb-0">Kalan Borç: <strong class="text-danger">@ViewBag.KalanBorc.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))</strong></p>
+    </div>
+</div>

@@ -1,0 +1,122 @@
+﻿@{
+    Layout = null; // Login sayfasında navbar vs. olmasın
+    ViewData["Title"] = "Giriş Yap";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Dijital Veresiye - Giriş</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-kutu {
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 360px;
+        }
+
+        .login-kutu h2 {
+            text-align: center;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .login-kutu p.alt-baslik {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .form-grup {
+            margin-bottom: 16px;
+        }
+
+        .form-grup label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .form-grup input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-grup input:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+
+        .btn-giris {
+            width: 100%;
+            padding: 11px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .btn-giris:hover {
+            background-color: #357abd;
+        }
+
+        .hata-mesaji {
+            background-color: #fdecea;
+            color: #c0392b;
+            border: 1px solid #e74c3c;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-kutu">
+        <h2>Dijital Veresiye</h2>
+        <p class="alt-baslik">Hesabınıza giriş yapın</p>
+
+        @if (ViewBag.Hata != null)
+        {
+            <div class="hata-mesaji">@ViewBag.Hata</div>
+        }
+
+        <form method="post" action="/Auth/Login">
+            <div class="form-grup">
+                <label for="kullaniciAd">Kullanıcı Adı</label>
+                <input type="text" id="kullaniciAd" name="kullaniciAd" placeholder="Kullanıcı adınızı girin" required />
+            </div>
+            <div class="form-grup">
+                <label for="sifre">Şifre</label>
+                <input type="password" id="sifre" name="sifre" placeholder="Şifrenizi girin" required />
+            </div>
+            <button type="submit" class="btn-giris">Giriş Yap</button>
+        </form>
+    </div>
+</body>
+</html>

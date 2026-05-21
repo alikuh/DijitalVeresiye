@@ -1,0 +1,37 @@
+﻿@model DijitalVeresiye.Models.Urun
+
+@{
+    ViewData["Title"] = "Ürün Düzenle";
+}
+
+<h4>Ürün Düzenle</h4>
+<hr />
+
+<form method="post" action="/Urun/Duzenle/@Model.UrunId" style="max-width: 500px;">
+    <div class="mb-3">
+        <label class="form-label">Ürün Adı</label>
+        <input type="text" name="urunAdi" class="form-control" value="@Model.UrunAdi" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Birim Fiyatı (₺)</label>
+        <input type="number" name="birimFiyat" class="form-control" step="0.01" value="@Model.UrunBirimFiyati" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Kategori</label>
+        <select name="kategoriId" class="form-select" required>
+            @foreach (var k in ViewBag.Kategoriler)
+            {
+                if (k.KategoriId == Model.KategoriFkId)
+                {
+                    <option value="@k.KategoriId" selected>@k.KategoriAdi</option>
+                }
+                else
+                {
+                    <option value="@k.KategoriId">@k.KategoriAdi</option>
+                }
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-dark">Güncelle</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">İptal</a>
+</form>

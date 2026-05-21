@@ -1,0 +1,21 @@
+﻿@model DijitalVeresiye.Models.Kategori
+
+@{
+    ViewData["Title"] = "Kategori Düzenle";
+}
+
+<h4>Kategori Düzenle</h4>
+<hr />
+
+<form method="post" action="/Kategori/Duzenle/@Model.KategoriId" style="max-width: 500px;">
+    <div class="mb-3">
+        <label class="form-label">Kategori Adı</label>
+        <input type="text" name="kategoriAdi" class="form-control" value="@Model.KategoriAdi" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Açıklama</label>
+        <textarea name="aciklama" class="form-control" rows="3">@Model.KategoriAciklama</textarea>
+    </div>
+    <button type="submit" class="btn btn-dark">Güncelle</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">İptal</a>
+</form>

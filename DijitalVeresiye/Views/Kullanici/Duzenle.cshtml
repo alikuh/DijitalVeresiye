@@ -1,0 +1,52 @@
+﻿@model DijitalVeresiye.Models.Kullanici
+
+@{
+    ViewData["Title"] = "Kullanıcı Düzenle";
+}
+
+<h4>Kullanıcı Düzenle</h4>
+<hr />
+
+<form method="post" action="/Kullanici/Duzenle/@Model.KullaniciId" style="max-width: 500px;">
+
+    <div class="mb-3">
+        <label class="form-label">Kullanıcı Adı</label>
+        <input type="text" name="kullaniciAd" class="form-control" value="@Model.KullaniciAd" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Soyad</label>
+        <input type="text" name="kullaniciSoyad" class="form-control" value="@Model.KullaniciSoyad" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Telefon</label>
+        <input type="text" name="telefon" class="form-control" value="@Model.KullaniciTelefon" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Şifre</label>
+        <input type="password" name="sifre" class="form-control" value="@Model.KullaniciSifre" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Rol</label>
+        <select name="rolId" class="form-select" required>
+            @foreach (var r in ViewBag.Roller)
+            {
+                if (r.RolId == ViewBag.MevcutRolId)
+                {
+                    <option value="@r.RolId" selected>@r.RolAdi</option>
+                }
+                else
+                {
+                    <option value="@r.RolId">@r.RolAdi</option>
+                }
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-dark">Güncelle</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">İptal</a>
+
+</form>

@@ -1,0 +1,49 @@
+﻿@{
+    ViewData["Title"] = "Yeni Kullanıcı Ekle";
+}
+
+<h4>Yeni Kullanıcı Ekle</h4>
+<hr />
+
+@if (ViewBag.Hata != null)
+{
+    <div class="alert alert-danger">@ViewBag.Hata</div>
+}
+
+<form method="post" action="/Kullanici/Ekle" style="max-width: 500px;">
+
+    <div class="mb-3">
+        <label class="form-label">Kullanıcı Adı</label>
+        <input type="text" name="kullaniciAd" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Soyad</label>
+        <input type="text" name="kullaniciSoyad" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Telefon</label>
+        <input type="text" name="telefon" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Şifre</label>
+        <input type="password" name="sifre" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Rol</label>
+        <select name="rolId" class="form-select" required>
+            <option value="">-- Rol Seçin --</option>
+            @foreach (var r in ViewBag.Roller)
+            {
+                <option value="@r.RolId">@r.RolAdi</option>
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-dark">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">İptal</a>
+
+</form>

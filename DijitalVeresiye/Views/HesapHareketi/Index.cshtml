@@ -1,0 +1,54 @@
+﻿@model List<DijitalVeresiye.Models.HesapHareketi>
+
+@{
+    ViewData["Title"] = "Hesap Hareketleri";
+    var rol = Context.Session.GetString("KullaniciRol");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Hesap Hareketleri</h4>
+    @if (rol == "Admin" || rol == "Yetkili")
+    {
+        @if (rol == "Yetkili") // Sadece Yetkili görsün
+        {
+            <a class="btn btn-dark" asp-action="Ekle">+ Yeni Hareket Ekle</a>
+        }
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz kayıt yok.</p>
+}
+else
+{
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Tarih</th>
+                <th>Müşteri</th>
+                <th>Kasiyer</th>
+                <th>İşlem Tipi</th>
+                <th>Tutar</th>
+                <th>Açıklama</th>
+                <th>Detay</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                <tr>
+                    <td>@h.IslemTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@h.Musteri.KullaniciAd @h.Musteri.KullaniciSoyad</td>
+                    <td>@h.Kasiyer.KullaniciAd @h.Kasiyer.KullaniciSoyad</td>
+                    <td>@h.IslemTipi.IslemTipiAdi</td>
+                    <td>@h.IslemTutari.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))</td>
+                    <td>@h.Aciklama</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-dark" asp-action="Detay" asp-route-id="@h.HesapHareketId">Görüntüle</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

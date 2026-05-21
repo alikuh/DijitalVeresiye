@@ -1,0 +1,56 @@
+﻿@model DijitalVeresiye.Models.HesapHareketi
+
+@{
+    ViewData["Title"] = "Hareket Detayı";
+}
+
+<h4>Hareket Detayı</h4>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Müşteri</dt>
+    <dd class="col-sm-9">@Model.Musteri.KullaniciAd @Model.Musteri.KullaniciSoyad</dd>
+
+    <dt class="col-sm-3">Kasiyer</dt>
+    <dd class="col-sm-9">@Model.Kasiyer.KullaniciAd @Model.Kasiyer.KullaniciSoyad</dd>
+
+    <dt class="col-sm-3">İşlem Tipi</dt>
+    <dd class="col-sm-9">@Model.IslemTipi.IslemTipiAdi</dd>
+
+    <dt class="col-sm-3">Tarih</dt>
+    <dd class="col-sm-9">@Model.IslemTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+
+    <dt class="col-sm-3">Açıklama</dt>
+    <dd class="col-sm-9">@Model.Aciklama</dd>
+
+    <dt class="col-sm-3">Toplam Tutar</dt>
+    <dd class="col-sm-9"><strong>@Model.IslemTutari.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))</strong></dd>
+</dl>
+
+@if (Model.Detaylar != null && Model.Detaylar.Any())
+{
+    <h5 class="mt-3">Ürün Detayları</h5>
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Ürün</th>
+                <th>Adet</th>
+                <th>Birim Fiyat</th>
+                <th>Toplam</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model.Detaylar)
+            {
+                <tr>
+                    <td>@d.Urun.UrunAdi</td>
+                    <td>@d.Adet</td>
+                    <td>@d.BirimFiyat.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))</td>
+                    <td>@d.ToplamFiyat.ToString("C2", new System.Globalization.CultureInfo("tr-TR"))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Index" class="btn btn-secondary mt-2">Geri Dön</a>
